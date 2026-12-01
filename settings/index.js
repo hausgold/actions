@@ -21,13 +21,14 @@ const isPrivate = (name) => filterPattern.test(name);
 let stdout = '';
 let stderr = '';
 
-// Export some environment variables for the +settings.sh+ script, they are
-// private to this process children
-process.env.CLONE_TOKEN = token;
-process.env.SECRET_KEY = secret_key;
-
-// Perform the low-level settings extraction and save the output
+// Perform the low-level settings extraction and save the output. The clone
+// token and the secret key reach +settings.sh+ through its environment only,
+// so they never end up in our process environment or the runtime Envfile.
 exec.exec('bash', [`${__dirname}/../settings.sh`, app], {
+  env: Object.assign({}, process.env, {
+    CLONE_TOKEN: token,
+    SECRET_KEY: secret_key
+  }),
   silent: true,
   listeners: {
     stdout: (data) => { stdout += data.toString(); },

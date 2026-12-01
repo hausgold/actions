@@ -2830,14 +2830,15 @@ const runtimeEnvPath = '/opt/hausgold/Envfile';
 
 // Fetch the current runtime environment bundle and return the parsed object.
 // When it does not yet exist we just return an empty object. The file holds
-// exported settings, so only the owner may read or write it.
+// exported settings, so only its owner and group may read or write it. The
+// group covers the +app+ user that Potpourri runs all later steps as.
 const runtimeEnvBase = () => {
   // Make sure to create the root actions directory
   fs.mkdirSync('/opt/hausgold', { recursive: true })
   if (!fs.existsSync(runtimeEnvPath)) {
-    fs.writeFileSync(runtimeEnvPath, '{}', { mode: 0o600 });
+    fs.writeFileSync(runtimeEnvPath, '{}');
+    fs.chmodSync(runtimeEnvPath, 0o660);
   }
-  fs.chmodSync(runtimeEnvPath, 0o600);
 
   return JSON.parse(fs.readFileSync(runtimeEnvPath, 'utf8'));
 };

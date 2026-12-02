@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# $1 - the target script to run
-# $2 - Github token to use
+# $1    - the target script to run
+# stdin - the Github clone token
 
 PROGNAME="$(basename "${0}")"
 
@@ -34,8 +34,10 @@ if [ -z "${1:-}" ]; then
   exit 1
 fi
 
-if [ -z "${2:-}" ]; then
-  >&2 echo 'Github clone token ($2) is missing.'
+TOKEN=''
+read -r TOKEN || true
+if [ -z "${TOKEN}" ]; then
+  >&2 echo 'Github clone token (stdin) is missing.'
   exit 1
 fi
 
@@ -47,13 +49,23 @@ if ! git check-ref-format --branch "${REF}" >/dev/null 2>&1; then
   exit 1
 fi
 
-# Common settings. We pass the token as password, because a token-only
-# username gets dropped when Github redirects the clone request, which
-# results in a "could not read Username" error. Github ignores the username.
-# See: https://github.com/Publikey/runqy-worker/pull/33
+# Common settings. The clone URL holds no credentials, because Git writes it
+# into the config of the cached clone.
 APP="${1}"
-GIT_URL="https://x-access-token:${2}@github.com/hausgold/potpourri.git"
+GIT_URL='https://github.com/hausgold/potpourri.git'
 DEST='/opt/hausgold/potpourri'
+AUTH="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+
+# Run Git with the clone token as a basic auth header for github.com. The function passes the header through the
+# environment of this one Git call, so the token appears neither in the
+# process list nor in the Potpourri targets this script runs afterwards.
+function git-with-token()
+{
+  GIT_CONFIG_COUNT=1 \
+    GIT_CONFIG_KEY_0='http.https://github.com/.extraheader' \
+    GIT_CONFIG_VALUE_0="Authorization: Basic ${AUTH}" \
+    git "${@}"
+}
 
 # Just clone and build it once and use the cache on subsequent calls
 if [ ! -d "${DEST}" ]; then
@@ -61,14 +73,14 @@ if [ ! -d "${DEST}" ]; then
   # allows server-side filtering)
   (
     mkdir -p "${DEST}"
-    git clone \
+    git-with-token clone \
       --no-checkout \
       --depth=1 \
       --filter=blob:none \
       --branch "${REF}" \
       --single-branch \
       "${GIT_URL}" "${DEST}"
-    git -C "${DEST}" checkout "${REF}"
+    git-with-token -C "${DEST}" checkout "${REF}"
 
     # Run the export environment variable helper to export the settings
     make -C "${DEST}" --no-print-directory build-actions
@@ -78,7 +90,8 @@ else
   # and rebuild the scripts when the pull brought new commits, because the
   # built scripts would otherwise be stale
   BEFORE="$(git -C "${DEST}" rev-parse HEAD)"
-  git -C "${DEST}" pull
+  git -C "${DEST}" remote set-url origin "${GIT_URL}"
+  git-with-token -C "${DEST}" pull
 
   if [ "${BEFORE}" != "$(git -C "${DEST}" rev-parse HEAD)" ]; then
     echo 'Rebuild the potpourri cache after update..'

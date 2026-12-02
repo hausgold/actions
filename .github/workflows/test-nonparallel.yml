@@ -31,6 +31,9 @@ on:
         default: test
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Application

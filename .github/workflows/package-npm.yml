@@ -2,6 +2,11 @@ name: Package NPM
 
 on:
   workflow_call:
+    secrets:
+      CLONE_TOKEN:
+        required: true
+      SETTINGS_SECRET_KEY:
+        required: true
     inputs:
       potpourri_target:
         description: The Potpourri target to run

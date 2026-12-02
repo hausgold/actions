@@ -1,7 +1,12 @@
 name: A no-op workflow for debugging purposes
 
 on:
-  workflow_call: {}
+  workflow_call:
+    secrets:
+      CLONE_TOKEN:
+        required: true
+      SETTINGS_SECRET_KEY:
+        required: true
 
 permissions:
   contents: read

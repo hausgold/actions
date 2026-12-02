@@ -13,5 +13,4 @@ jobs:
       pull-requests: read
     name: Draft Release
     uses: hausgold/actions/.github/workflows/common-release-drafter.yml@v2
-    secrets: inherit
     if: github.ref == 'refs/heads/master' || github.event_name == 'release'

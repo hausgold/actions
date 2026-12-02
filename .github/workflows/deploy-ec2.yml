@@ -2,6 +2,13 @@ name: Deploy to AWS/EC2
 
 on:
   workflow_call:
+    secrets:
+      CLONE_TOKEN:
+        required: true
+      SETTINGS_SECRET_KEY:
+        required: true
+      WORKFLOW_DISPATCH_TOKEN:
+        required: false
     inputs:
       potpourri_target:
         description: The Potpourri target to run

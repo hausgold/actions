@@ -10,8 +10,22 @@ const secret_key = core.getInput('secret_key', { required: true });
 // in git error messages
 core.setSecret(token);
 
-const isPublic = (name, val) =>
-  /^(-?\d+|true|false)$/i.test(val) || /_ENV$/.test(name);
+const filterList = [
+  'AUTH', 'CERTIFICATE', 'CREDENTIAL', 'DSN', 'ENCRYPTION', 'ghp_', 'KEY',
+  'PASSWORD', 'PRIVATE', 'SECRET', 'SLACK_.*_CHANNEL', 'TOKEN', 'WEBHOOK',
+  'ZAP_URL'
+];
+const filterPattern = new RegExp(filterList.join('|'), 'i');
+const isPrivate = (name) => filterPattern.test(name);
+
+// Return the password of a URL with credentials, or an empty string
+const urlPassword = (val) => {
+  try {
+    return new URL(val).password;
+  } catch {
+    return '';
+  }
+};
 
 let stdout = '';
 let stderr = '';
@@ -38,8 +52,13 @@ exec.exec('bash', [`${__dirname}/../settings.sh`, app], {
 
     lib.exportVariable(key, val);
 
-    if (val != '' && !isPublic(key, val)) {
+    if (isPrivate(key) && val != '') {
       core.setSecret(val);
+    }
+
+    const password = urlPassword(val);
+    if (password != '') {
+      core.setSecret(password);
     }
 
     core.info(`exported environment variable: ${key}=${val}`)

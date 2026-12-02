@@ -21,7 +21,7 @@ runs:
   using: 'composite'
   steps:
     # Checkout the application code to the current working directory
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
     # Run our CI preparations
     - run: node dist/index.js
@@ -35,7 +35,7 @@ runs:
 
     # Cache common application dependencies for shared container image
     # application workloads
-    - uses: actions/cache@v5
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       if: inputs.target == 'ci/docker-app'
       with:
         key: node-modules-${{ hashFiles('package-lock.json', 'yarn.lock') }}
@@ -46,7 +46,7 @@ runs:
           config/container/.npm
 
     # Cache common application dependencies for serverless application workloads
-    - uses: actions/cache@v5
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       if: inputs.target == 'ci/docker-app'
       with:
         key: ruby-gems-${{ hashFiles('Gemfile.lock') }}

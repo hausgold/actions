@@ -6957,13 +6957,8 @@ const secret_key = core.getInput('secret_key', { required: true });
 // in git error messages
 core.setSecret(token);
 
-const filterList = [
-  'API_KEY', 'CREDENTIAL', 'ENCRYPTION', 'ghp_', 'PASSWORD',
-  'PRIVATE', 'SECRET', 'TOKEN', 'CERTIFICATE', 'SLACK_.*_CHANNEL',
-  'SEARCH_KEY', 'ADMIN_KEY', 'GATE_KEY'
-];
-const filterPattern = new RegExp(filterList.join('|'), 'i');
-const isPrivate = (name) => filterPattern.test(name);
+const isPublic = (name, val) =>
+  /^(-?\d+|true|false)$/i.test(val) || /_ENV$/.test(name);
 
 let stdout = '';
 let stderr = '';
@@ -6990,7 +6985,7 @@ exec.exec('bash', [`${__dirname}/../settings.sh`, app], {
 
     lib.exportVariable(key, val);
 
-    if (isPrivate(key) && val != '') {
+    if (val != '' && !isPublic(key, val)) {
       core.setSecret(val);
     }
 

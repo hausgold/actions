@@ -3,6 +3,9 @@ name: A no-op workflow for debugging purposes
 on:
   workflow_call: {}
 
+permissions:
+  contents: read
+
 jobs:
   noop:
     name: no-op

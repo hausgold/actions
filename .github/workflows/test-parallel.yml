@@ -35,6 +35,9 @@ on:
         default: '["1,2", "3,4"]'
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   specs:
     name: Specs

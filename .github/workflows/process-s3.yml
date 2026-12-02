@@ -9,8 +9,14 @@ on:
         default: ci/docker-app
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   draft_release:
+    permissions:
+      contents: write
+      pull-requests: read
     name: Draft Release
     uses: hausgold/actions/.github/workflows/common-release-drafter.yml@v2
     secrets: inherit

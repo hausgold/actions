@@ -30,8 +30,14 @@ on:
         default: true
         type: boolean
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     name: Lambda
     runs-on: ubuntu-24.04
     timeout-minutes: '${{ inputs.timeout_minutes }}'

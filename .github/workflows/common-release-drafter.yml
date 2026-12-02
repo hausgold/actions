@@ -3,8 +3,14 @@ name: Create/Update a new Release draft
 on:
   workflow_call: {}
 
+permissions:
+  contents: read
+
 jobs:
   release_drafter:
+    permissions:
+      contents: write
+      pull-requests: read
     name: Draft Release
     runs-on: ubuntu-24.04
     timeout-minutes: 5

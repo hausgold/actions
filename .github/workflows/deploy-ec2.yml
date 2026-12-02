@@ -43,6 +43,9 @@ on:
         default: true
         type: boolean
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     name: EC2
